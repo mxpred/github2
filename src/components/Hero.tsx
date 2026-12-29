@@ -42,13 +42,17 @@ function Hero() {
             你好，欢迎来到我的个人主页
           </p>
 
-          {/* 大标题：普通白字 + 渐变姓名 */}
+          {/*
+            大标题：普通白字 + 渐变姓名。
+            whitespace-nowrap 强制“你好，我是小马哥”始终在同一行不换行；
+            字号用 clamp + 断点控制：手机单列时随屏宽缩放保证放得下，
+            进入电脑左右两栏后按栏宽逐级放大（避免在半栏里溢出）。
+          */}
           <h1
-            className="animate-fade-up mt-6 text-4xl font-bold leading-[1.12] tracking-tight sm:text-5xl lg:text-[4.25rem]"
+            className="animate-fade-up mt-6 whitespace-nowrap text-[clamp(1.85rem,8.5vw,2.25rem)] font-bold leading-[1.12] tracking-tight md:text-4xl lg:text-5xl xl:text-6xl"
             style={{ animationDelay: '80ms' }}
           >
-            你好，我是
-            <span className="text-gradient"> {profile.name}</span>
+            你好，我是<span className="text-gradient">{profile.name}</span>
           </h1>
 
           {/* 简介段落 */}
