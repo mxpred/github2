@@ -1,0 +1,27 @@
+# 依赖目录（npm install 自动生成，不提交到 Git）
+node_modules
+
+# 构建产物（npm run build 生成）
+dist
+dist-ssr
+
+# 本地环境变量
+*.local
+.env
+.env.*
+!.env.example
+
+# 日志文件
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# 编辑器/系统杂项
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db

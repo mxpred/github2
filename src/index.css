@@ -1,0 +1,261 @@
+/* ============================================================
+   全局样式入口
+   小白解释：这一行是 Tailwind CSS 的“总开关”，
+   引入后我们就能在 tsx 文件里使用 className="flex" 这类工具类了。
+   注意：Tailwind v4 不再需要 tailwind.config.js，配置都写在下面。
+   ============================================================ */
+@import 'tailwindcss';
+
+/* ============================================================
+   设计变量（Design Tokens）
+   小白解释：把全站反复用的颜色、字体起个名字集中管理，
+   以后想换主题色，只改这里一处，全站自动生效。
+   AGENTS.md 要求：背景 #0a0a0a、文字 #ffffff、渐变色强调。
+   ============================================================ */
+@theme {
+  /* 深色背景层级 */
+  --color-background: #0a0a0a; /* 页面主背景（接近纯黑） */
+  --color-surface: #121212; /* 卡片等区块背景 */
+  --color-surface-elevated: #1c1c1e; /* 悬浮/弹层背景 */
+
+  /* 文字层级 */
+  --color-foreground: #ffffff; /* 主文字（纯白） */
+  --color-muted-foreground: #a1a1aa; /* 次要说明文字 */
+
+  /* 渐变强调色：靛蓝 → 紫 → 品红 */
+  --color-accent-indigo: #6366f1;
+  --color-accent-purple: #a855f7;
+  --color-accent-pink: #ec4899;
+
+  /* 字体栈：优先系统字体，中文用苹方/微软雅黑，加载快且无需额外下载 */
+  --font-sans:
+    'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+}
+
+/* ============================================================
+   全局基础样式
+   ============================================================ */
+@layer base {
+  /* 点击导航锚点时平滑滚动（PRD 要求“流畅的滚动动画”的基础） */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    /* 应用全站默认深色背景、白色文字和字体 */
+    @apply bg-background text-foreground font-sans antialiased;
+    /* 避免移动端横向溢出 */
+    overflow-x: hidden;
+  }
+
+  /* 选中文本时使用强调色，细节体验 */
+  ::selection {
+    background-color: var(--color-accent-purple);
+    color: #ffffff;
+  }
+}
+
+/* ============================================================
+   可复用的渐变工具类
+   小白解释：下面两个是“自己造的样式积木”，
+   任何文字/按钮加上对应的 class 就能得到渐变效果，全站统一。
+   ============================================================ */
+
+/* 渐变文字：让文字本身呈现彩色渐变 */
+.text-gradient {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-accent-indigo),
+    var(--color-accent-purple),
+    var(--color-accent-pink)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 渐变按钮：圆角胶囊样式，带轻微悬浮反馈 */
+.btn-gradient {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.75rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #ffffff;
+  background-image: linear-gradient(
+    90deg,
+    var(--color-accent-indigo),
+    var(--color-accent-purple),
+    var(--color-accent-pink)
+  );
+  background-size: 160% 160%;
+  background-position: left center;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background-position 0.4s ease;
+  box-shadow: 0 8px 24px -8px rgba(168, 85, 247, 0.55);
+}
+
+.btn-gradient:hover {
+  transform: translateY(-2px);
+  background-position: right center;
+  box-shadow: 0 14px 32px -8px rgba(236, 72, 153, 0.6);
+}
+
+.btn-gradient:active {
+  transform: translateY(0);
+}
+
+/* ============================================================
+   Hero 首屏专用效果
+   小白解释：下面这些是“动画积木”和“头像装饰”，
+   先在这里定义好，Hero 组件里才能直接用 class 引用，避免类名写了但不存在。
+   ============================================================ */
+
+/* 入场动画：从下方 24px 处淡入并归位 */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 头像轻微上下漂浮，营造灵动感 */
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+/* 入场动画工具类：both 表示等待延迟期间保持起始的透明状态，防止“先闪一下” */
+.animate-fade-up {
+  animation: fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 头像浮动工具类 */
+.animate-float {
+  animation: float-y 6s ease-in-out infinite;
+}
+
+/* 头像外圈的渐变描边底色（内层再盖一张圆形头像，就形成渐变边框） */
+.avatar-ring {
+  background-image: linear-gradient(
+    135deg,
+    var(--color-accent-indigo),
+    var(--color-accent-purple),
+    var(--color-accent-pink)
+  );
+}
+
+/* 头像背后的彩色光晕：模糊 + 放大，产生发光感 */
+.avatar-halo {
+  background-image: linear-gradient(
+    135deg,
+    var(--color-accent-indigo),
+    var(--color-accent-purple),
+    var(--color-accent-pink)
+  );
+  filter: blur(48px);
+  opacity: 0.45;
+  transform: scale(1.08);
+}
+
+/* 头像图片加载失败时的渐变首字母兜底，保证永远不会出现“裂图” */
+.avatar-fallback {
+  background-image: linear-gradient(
+    135deg,
+    var(--color-accent-indigo),
+    var(--color-accent-purple),
+    var(--color-accent-pink)
+  );
+}
+
+/* 尊重系统“减少动态效果”设置：用户开启后关闭动画（无障碍/眩晕友好） */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-fade-up,
+  .animate-float,
+  .animate-menu-in {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   Header 导航专用效果
+   ============================================================ */
+
+/* 通用品牌渐变底：Logo 方块等复用，渐变颜色仍然只引用主题变量 */
+.bg-brand-gradient {
+  background-image: linear-gradient(
+    135deg,
+    var(--color-accent-indigo),
+    var(--color-accent-purple),
+    var(--color-accent-pink)
+  );
+}
+
+/* 锚点定位时为固定 Header 预留高度，避免后续 About/Projects/Contact 标题被导航条遮住 */
+section[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+/* 移动端下拉菜单：轻微下移淡入，速度比首屏动画快，不拖沓 */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-menu-in {
+  animation: menu-in 0.22s ease-out both;
+}
+
+/* ============================================================
+   Reveal 滚动进入动画（配合 components/Reveal.tsx 使用）
+   ============================================================ */
+
+/* 初始状态：透明 + 向下偏移 28px */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+/* 进入视口后：淡入并归位（transitionDelay 由组件内联控制，实现阶梯延迟） */
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 系统开启“减少动态效果”时直接完整显示，不做位移淡入 */
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
