@@ -1,0 +1,65 @@
+# ============================================================
+# GitHub Actions 自动部署工作流
+# 小白解释：这个文件告诉 GitHub——每当代码被推送到 main 分支，
+# 就自动在一台云端电脑上执行“安装依赖 → 打包 → 发布 dist 目录”，
+# 发布完成后网站自动更新，全程不需要你在本机做任何部署操作。
+# ============================================================
+name: Deploy to GitHub Pages
+
+# 触发时机：1) 推送到 main 分支；2) 允许在 Actions 页面手动点“Run workflow”
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# 该工作流需要的最小权限（Pages 部署必需）
+permissions:
+  contents: read # 读取仓库代码
+  pages: write # 写入 GitHub Pages
+  id-token: write # 生成部署所需的身份令牌
+
+# 同一时间只允许一个部署任务，新推送会取消旧的，避免互相覆盖
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  # 任务一：构建出 dist 产物并上传
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22 # 与你本机 Node v22 保持一致
+          cache: npm # 加速依赖安装
+
+      # npm ci 会严格按 package-lock.json 安装，适合自动化，比 npm install 更稳定
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 类型检查并打包
+        run: npm run build
+
+      - name: 配置 GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: 上传 dist 构建产物
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  # 任务二：把构建产物正式发布到 Pages
+  deploy:
+    needs: build # 必须等 build 成功
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 发布到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
